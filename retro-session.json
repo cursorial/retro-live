@@ -1,0 +1,322 @@
+{
+  "title": "Creator Earnings — X1 Retrospective",
+  "presenter": "Mike Curry",
+  "sections": [
+    {
+      "title": "Creator Earnings — X1 Retrospective",
+      "blocks": [
+        {
+          "type": "header",
+          "title": "Creator Earnings — X1 Retrospective",
+          "subtitle": "A look back at what we shipped, what we learned, and where we're headed.",
+          "badge": "X1 Cycle",
+          "date_range": "Jan 6 – Feb 14, 2026"
+        },
+        {
+          "type": "text",
+          "content": "X1 was the first full delivery cycle for the Creator Earnings stream. We came in with ambitious goals — rebuild the earnings experience, ship real-time payouts infrastructure, and lay the groundwork for creator financial tools. Some of that landed. Some didn't. This retro is about being honest about both."
+        },
+        {
+          "type": "stats",
+          "items": [
+            { "value": "6", "label": "Weeks in Cycle" },
+            { "value": "34", "label": "Issues Closed" },
+            { "value": "4", "label": "Major Releases" },
+            { "value": "7", "label": "Team Members" }
+          ]
+        },
+        {
+          "type": "team",
+          "members": [
+            { "name": "Mike Curry", "role": "Stream Lead" },
+            { "name": "Michał Noszczak", "role": "Senior Engineer" },
+            { "name": "Andrew Hall", "role": "Engineer" },
+            { "name": "Jacob Barker", "role": "Engineer" },
+            { "name": "Jamie Woodruff", "role": "Engineer" },
+            { "name": "Jonathan Sherwood", "role": "Product" },
+            { "name": "Kelvin Kamau", "role": "Design" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "📖 The Story of X1",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "X1 started with a clear mandate: **make creator earnings understandable, transparent, and fast.** Creators on Fanvue have consistently told us that understanding their earnings is confusing, payouts take too long, and the whole financial side of the platform feels like an afterthought. We set out to change that."
+        },
+        {
+          "type": "timeline",
+          "items": [
+            { "date": "Jan 6", "title": "Cycle Kick-off", "description": "Stream formed, scope defined. Ambitious roadmap set covering earnings dashboard, payout infrastructure, and creator financial tools." },
+            { "date": "Jan 13", "title": "Earnings Dashboard v2 Ships", "description": "Complete rebuild of the creator earnings page — real-time balance, transaction history, and breakdown by source (subs, tips, PPV, referrals)." },
+            { "date": "Jan 22", "title": "Payout Infrastructure Merged", "description": "New payout pipeline goes live — event-driven architecture replacing the old cron-based batch system. Sub-24hr payout processing." },
+            { "date": "Jan 30", "title": "Tax Document Generation", "description": "Automated 1099 generation and delivery for US-based creators. Integrated with the new earnings data model." },
+            { "date": "Feb 7", "title": "Earnings Analytics Beta", "description": "Creator-facing analytics — earnings trends, subscriber LTV estimates, and revenue forecasting. Shipped as beta behind feature flag." },
+            { "date": "Feb 14", "title": "Cycle Close", "description": "Final PRs merged, retro prep begins. Some stretch goals deferred to X2." }
+          ]
+        },
+        {
+          "type": "callout",
+          "quote": "The old earnings page was basically a number and a prayer. Now creators can actually see where their money comes from and when it's arriving.",
+          "attribution": "Jonathan Sherwood"
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "Did the scope we set at kick-off feel right in hindsight?", "context": "Think about whether we tried to do too much, too little, or got it about right." },
+            { "question": "What would you have cut from X1 if you had to drop one thing?", "context": "Consider what added the least value relative to the effort." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "📊 X1 By the Numbers",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            { "value": "34", "label": "Issues Closed" },
+            { "value": "87%", "label": "Sprint Velocity" },
+            { "value": "2.1 days", "label": "Avg Cycle Time" },
+            { "value": "4", "label": "Hotfixes" }
+          ]
+        },
+        {
+          "type": "card",
+          "title": "Delivery Breakdown",
+          "content": "**Features shipped:** 12 — including earnings dashboard v2, payout pipeline, tax docs, and analytics beta.\n\n**Bugs fixed:** 14 — mostly legacy earnings calculation edge cases and timezone issues in payout scheduling.\n\n**Tech debt addressed:** 8 — migration off the old earnings data model, removal of deprecated payout endpoints, test coverage improvements.",
+          "accent": true
+        },
+        {
+          "type": "stats",
+          "items": [
+            { "value": "12", "label": "Features Shipped" },
+            { "value": "14", "label": "Bugs Fixed" },
+            { "value": "8", "label": "Tech Debt Items" }
+          ]
+        },
+        {
+          "type": "okr",
+          "items": [
+            { "title": "Rebuild Creator Earnings Dashboard", "target": "Ship v2 with real-time balance and transaction history", "actual": "Shipped Jan 13 — full rebuild with source breakdown", "status": "achieved" },
+            { "title": "Sub-24hr Payout Processing", "target": "Move from 3-5 day batch payouts to <24hr event-driven", "actual": "Pipeline live Jan 22 — avg processing time 18hrs", "status": "achieved" },
+            { "title": "Creator Financial Tools Suite", "target": "Ship tax docs, analytics, and revenue forecasting", "actual": "Tax docs shipped, analytics in beta, forecasting deferred to X2", "status": "partial" },
+            { "title": "Zero Critical Bugs in Earnings", "target": "No P0/P1 bugs in earnings calculations by cycle end", "actual": "1 P1 remained — rounding error on multi-currency payouts", "status": "partial" }
+          ]
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "Are we measuring the right things to track stream health?", "context": "Think about whether issue count and cycle time tell the full story." },
+            { "question": "How should we think about the 4 hotfixes — is that a sign of shipping too fast or just normal for a new stream?", "context": "Consider the tradeoff between speed and stability." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "✅ What Went Well",
+      "blocks": [
+        {
+          "type": "card",
+          "title": "The Earnings Dashboard Rebuild",
+          "content": "This was the flagship delivery of X1 and it landed well. Creators now have a clear, real-time view of their earnings broken down by source. The old page was a single number with no context — the new one shows subs, tips, PPV, and referral income separately with trend indicators. Creator support tickets about \"where's my money\" dropped **40%** in the first two weeks.",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Payout Infrastructure Overhaul",
+          "content": "Moving from the cron-based batch system to an event-driven pipeline was the highest-risk item in X1 and it went remarkably smoothly. **Michał** led the architecture and the migration was seamless — no creator-facing downtime, no missed payouts. Average processing time went from 3-5 days to **18 hours**.",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Team Velocity and Collaboration",
+          "content": "For a newly formed stream, the team gelled fast. **87% sprint velocity** across the cycle with minimal blockers. The daily standups were tight, PR reviews were fast (avg 4hrs to first review), and cross-functional alignment between engineering, product, and design was strong from week one.",
+          "accent": false
+        },
+        {
+          "type": "callout",
+          "quote": "The payout migration could have been a disaster. The fact that it went live without a single missed payout is a testament to how thorough the testing and rollout plan was.",
+          "attribution": "Mike Curry"
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "What specifically made the team gel so quickly?", "context": "Think about processes, communication patterns, or cultural factors." },
+            { "question": "Which of our wins should we double down on in X2?", "context": "Consider what's repeatable vs. what was a one-time effort." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "⚠️ What Didn't Go Well",
+      "blocks": [
+        {
+          "type": "card",
+          "title": "Revenue Forecasting Got Deferred",
+          "content": "This was supposed to be the third pillar of X1 — giving creators forward-looking revenue projections based on subscriber trends and historical data. We scoped it, designed it, and then ran out of time. The data model work for analytics consumed more effort than expected, pushing forecasting to X2. **We overcommitted on scope.**",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Multi-Currency Payout Bug",
+          "content": "A P1 rounding error in multi-currency payouts made it through to production. Creators in GBP and EUR were seeing 1-2 cent discrepancies in their payout amounts. Not catastrophic, but embarrassing for a financial product. Root cause: we were rounding at the wrong stage in the conversion pipeline. **Test coverage for currency edge cases was insufficient.**",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Analytics Beta Feedback Loop Was Too Slow",
+          "content": "We shipped the analytics beta behind a feature flag but didn't set up a structured feedback mechanism until week 5. By then we'd already built features that creators didn't want (daily granularity charts) and missed features they did want (comparison periods). **Should have had beta testers lined up before the flag went live.**",
+          "accent": false
+        },
+        {
+          "type": "list",
+          "title": "Other Pain Points",
+          "ordered": false,
+          "items": [
+            "Documentation lagged behind shipping — several internal docs were outdated by the time X1 closed",
+            "The earnings data migration script took 3 attempts to run cleanly in production",
+            "Design handoffs for the analytics page were late, causing a 4-day engineering idle period"
+          ]
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "How do we prevent scope overcommitment in X2?", "context": "Think about what concrete mechanism would have helped us cut scope earlier." },
+            { "question": "What's the one process change that would have prevented the biggest pain point you experienced?", "context": "Be specific — name the problem and the fix." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "👥 The Team That Built X1",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "X1 was built by a small, focused team. Here's what each person brought to the cycle."
+        },
+        {
+          "type": "card",
+          "title": "Michał Noszczak — Senior Engineer",
+          "content": "Michał was the engine behind X1's most critical delivery: the payout infrastructure overhaul. He designed the event-driven architecture, led the migration plan, and personally reviewed every edge case in the currency conversion pipeline. **13 issues closed**, including the highest-complexity items in the cycle. His attention to detail on the financial logic was exceptional — the payout migration went live without a single creator-facing issue.",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Andrew Hall — Engineer",
+          "content": "Andrew owned the earnings dashboard rebuild end-to-end. From the API layer to the frontend components, he shipped the most creator-visible feature of X1. His work directly drove the **40% reduction in earnings-related support tickets**. He also jumped in on the analytics beta frontend when the timeline got tight, demonstrating flexibility and ownership beyond his primary scope.",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Jacob Barker — Engineer",
+          "content": "Jacob tackled the tax document generation system — a deceptively complex problem involving US tax law, PDF generation, and integration with our payment provider's reporting API. He shipped it on time and it worked first try in production. Also contributed significantly to the legacy earnings data migration.",
+          "accent": false
+        },
+        {
+          "type": "card",
+          "title": "Jamie Woodruff — Engineer",
+          "content": "Jamie was the tech debt champion of X1. He led the migration off the old earnings data model, removed deprecated payout endpoints, and improved test coverage across the earnings service. The kind of unglamorous but essential work that makes future velocity possible.",
+          "accent": false
+        },
+        {
+          "type": "card",
+          "title": "Jonathan Sherwood — Product & Kelvin Kamau — Design",
+          "content": "Jonathan kept the stream focused and made tough prioritisation calls when scope pressure hit. His decision to defer forecasting rather than rush it was the right call. Kelvin's designs for the earnings dashboard set a new standard for Fanvue's creator-facing UI — clean, information-dense, and immediately understandable.",
+          "accent": false
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "Who on the team surprised you this cycle — and why?", "context": "Think about unexpected contributions or growth." },
+            { "question": "What's one thing you'd want the person next to you to keep doing in X2?", "context": "Specific, actionable positive feedback." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "🔭 What X2 Looks Like",
+      "blocks": [
+        {
+          "type": "text",
+          "content": "X2 picks up where X1 left off. The foundation is solid — now we build on it. Here's the rough shape of what's ahead."
+        },
+        {
+          "type": "card",
+          "title": "Revenue Forecasting (Carried from X1)",
+          "content": "The deferred third pillar. Creators will get forward-looking revenue projections based on subscriber trends, churn rates, and historical earnings data. The data model work from X1 analytics makes this significantly more tractable now. **Target: ship to all creators by end of X2.**",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Instant Payouts",
+          "content": "The event-driven pipeline from X1 gets us to <24hr payouts. X2's goal is **instant** — creator clicks withdraw, money moves immediately. Requires integration with Stripe Connect's instant payout API and real-time balance verification. High complexity, high creator impact.",
+          "accent": true
+        },
+        {
+          "type": "card",
+          "title": "Earnings Comparison & Benchmarking",
+          "content": "Based on analytics beta feedback: creators want to compare their performance across time periods and see how they stack up (anonymously) against similar creators. This addresses the #1 feature request from the beta.",
+          "accent": false
+        },
+        {
+          "type": "list",
+          "title": "Also on the X2 Radar",
+          "ordered": false,
+          "items": [
+            "Multi-currency display preferences — let creators see earnings in their local currency",
+            "Earnings notifications — real-time push notifications for tips, new subs, and payout completions",
+            "Analytics granularity improvements — hourly and comparison period views based on beta feedback",
+            "Creator earnings API — public API for creators to pull their own earnings data"
+          ]
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "What's the single most important thing we should ship in X2?", "context": "If we could only deliver one thing, what creates the most creator value?" },
+            { "question": "Are there any X1 learnings that should change how we plan X2?", "context": "Think about process, scope, and team structure." },
+            { "question": "What scares you most about X2?", "context": "Be honest — what could go wrong?" }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "💬 Discussion: Where Do We Go From Here?",
+      "blocks": [
+        {
+          "type": "callout",
+          "quote": "The best retros don't just look back — they change what happens next.",
+          "attribution": null
+        },
+        {
+          "type": "card",
+          "title": "Key Takeaways from X1",
+          "content": "**Ship the hard thing first.** The payout infrastructure was the riskiest item and we tackled it early. That decision paid off.\n\n**Scope honestly.** We overcommitted and had to defer forecasting. Better to promise less and deliver more.\n\n**Close the feedback loop fast.** The analytics beta taught us that shipping without a feedback mechanism is just guessing in production.\n\n**Invest in the boring stuff.** Jamie's tech debt work doesn't make the highlight reel, but it's what makes X2 possible.",
+          "accent": true
+        },
+        {
+          "type": "list",
+          "title": "Action Items for X2",
+          "ordered": true,
+          "items": [
+            "Set up structured beta feedback from day 1 of any feature-flagged release",
+            "Cap X2 scope at 80% of what we think we can do — leave room for unknowns",
+            "Pair on financial logic — no single-person review for anything involving money calculations",
+            "Update internal docs as part of the PR process, not as a separate task",
+            "Schedule mid-cycle scope check at week 3 to cut or defer early"
+          ]
+        },
+        {
+          "type": "discussion",
+          "items": [
+            { "question": "What's the one thing from this retro you want to make sure we actually follow through on?", "context": "Pick the action item that matters most to you." },
+            { "question": "Is there anything we didn't discuss today that's been on your mind?", "context": "Open floor — anything about the stream, the team, or the work." },
+            { "question": "Rate X1 on a scale of 1-10 and explain your score in one sentence.", "context": "Be honest. There's no wrong answer." }
+          ]
+        }
+      ]
+    }
+  ]
+}
