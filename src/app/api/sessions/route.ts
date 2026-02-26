@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { markdownToHtml, validateRetroInput } from "@/lib/markdown";
+import {
+  renderSectionHtml,
+  extractPrompts,
+  validateRetroInput,
+} from "@/lib/blocks";
 
 export async function POST(request: Request) {
   try {
@@ -33,8 +37,8 @@ export async function POST(request: Request) {
       session_id: session.id,
       idx: i,
       title: s.title,
-      html: markdownToHtml(s.markdown),
-      prompts: s.prompts ?? [],
+      html: renderSectionHtml(s),
+      prompts: extractPrompts(s),
     }));
 
     const { error: sectionsError } = await supabase

@@ -4,12 +4,13 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
-  markdownToHtml,
+  renderSectionHtml,
+  extractPrompts,
   buildPromptTemplate,
+  BLOCK_SCHEMA,
   validateRetroInput,
-  RETRO_JSON_SCHEMA,
   type RetroInput,
-} from "@/lib/markdown";
+} from "@/lib/blocks";
 
 type Step = "prompt" | "paste" | "preview";
 
@@ -23,6 +24,7 @@ export default function NewSessionPage() {
   const [loading, setLoading] = useState(false);
   const [promptCopied, setPromptCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<number | null>(null);
 
   const tryParseJson = useCallback((raw: string) => {
     setError("");
@@ -63,7 +65,7 @@ export default function NewSessionPage() {
     try {
       decoded = decodeURIComponent(hash);
     } catch {
-      // already decoded
+      /* already decoded */
     }
 
     if (decoded.startsWith("{")) {
@@ -79,7 +81,7 @@ export default function NewSessionPage() {
           setStep("preview");
         }
       } catch {
-        // not base64
+        /* not base64 */
       }
     }
   }, [tryParseJson]);
@@ -120,8 +122,8 @@ export default function NewSessionPage() {
         session_id: session.id,
         idx: i,
         title: s.title,
-        html: markdownToHtml(s.markdown),
-        prompts: s.prompts ?? [],
+        html: renderSectionHtml(s),
+        prompts: extractPrompts(s),
       }));
 
       const { error: sectionsError } = await supabase
@@ -139,6 +141,16 @@ export default function NewSessionPage() {
 
   const promptTemplate = buildPromptTemplate(topic);
 
+  function blockSummary(blocks: RetroInput["sections"][0]["blocks"]) {
+    const counts: Record<string, number> = {};
+    for (const b of blocks) {
+      counts[b.type] = (counts[b.type] || 0) + 1;
+    }
+    return Object.entries(counts)
+      .map(([type, count]) => `${count} ${type}`)
+      .join(", ");
+  }
+
   return (
     <div className="min-h-screen p-6">
       <div className="mx-auto max-w-3xl">
@@ -150,7 +162,8 @@ export default function NewSessionPage() {
             Create with <span className="text-accent">AI</span>
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Use any LLM to generate a full retro session, then import it here
+            Use any LLM to generate a rich retro session with stats, timelines,
+            OKRs, discussion prompts, and more
           </p>
         </div>
 
@@ -200,7 +213,7 @@ export default function NewSessionPage() {
                 Copy this prompt to your LLM (ChatGPT, Claude, etc.)
               </label>
               <div className="relative">
-                <pre className="max-h-64 overflow-y-auto rounded-lg border border-border bg-bg p-4 font-mono text-xs leading-relaxed text-muted">
+                <pre className="max-h-80 overflow-y-auto rounded-lg border border-border bg-bg p-4 font-mono text-xs leading-relaxed text-muted">
                   {promptTemplate}
                 </pre>
                 <button
@@ -213,34 +226,29 @@ export default function NewSessionPage() {
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-6">
-              <h3 className="mb-2 text-sm font-semibold">How it works</h3>
-              <ol className="space-y-2 text-sm text-muted">
-                <li className="flex gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    1
+              <h3 className="mb-3 text-sm font-semibold">Available block types</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  ["header", "Hero header with title, subtitle, badge"],
+                  ["text", "Free-form markdown"],
+                  ["stats", "Grid of big numbers"],
+                  ["card", "Bordered content card"],
+                  ["callout", "Styled quote block"],
+                  ["timeline", "Chronological events"],
+                  ["team", "Team member grid"],
+                  ["discussion", "Interactive Q&A prompts"],
+                  ["okr", "Objective tracker cards"],
+                  ["list", "Bullet/numbered list"],
+                ].map(([type, desc]) => (
+                  <span
+                    key={type}
+                    className="rounded-md bg-surface2 px-2.5 py-1 text-xs text-muted"
+                    title={desc}
+                  >
+                    {type}
                   </span>
-                  Copy the prompt above and paste it into any LLM
-                </li>
-                <li className="flex gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    2
-                  </span>
-                  The LLM will generate JSON with all your retro sections and
-                  discussion prompts
-                </li>
-                <li className="flex gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-content rounded-full bg-accent text-[10px] font-bold text-white">
-                    3
-                  </span>
-                  Paste the JSON output here and preview your session
-                </li>
-                <li className="flex gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    4
-                  </span>
-                  Click Create — your live retro session is ready to share
-                </li>
-              </ol>
+                ))}
+              </div>
             </div>
 
             <button
@@ -264,13 +272,18 @@ export default function NewSessionPage() {
                   setJsonInput(e.target.value);
                   tryParseJson(e.target.value);
                 }}
-                placeholder={`Paste JSON here...\n\nExpected format:\n${RETRO_JSON_SCHEMA}`}
-                rows={16}
+                placeholder={`Paste JSON here...\n\nExpected format:\n${BLOCK_SCHEMA.slice(0, 300)}...`}
+                rows={20}
                 className="w-full resize-y rounded-lg border border-border bg-surface2 px-4 py-3 font-mono text-xs leading-relaxed text-text placeholder-muted focus:border-accent focus:outline-none"
               />
               {parsed && (
                 <div className="mt-3 flex items-center gap-2 rounded-lg bg-green-soft px-3 py-2 text-sm text-green">
-                  ✓ Valid JSON — {parsed.sections.length} sections detected
+                  ✓ Valid — {parsed.sections.length} sections,{" "}
+                  {parsed.sections.reduce(
+                    (n, s) => n + s.blocks.length,
+                    0
+                  )}{" "}
+                  blocks total
                 </div>
               )}
             </div>
@@ -293,101 +306,115 @@ export default function NewSessionPage() {
           </div>
         )}
 
-        {step === "preview" && (
+        {step === "preview" && parsed ? (
           <div className="space-y-5">
-            {parsed ? (
-              <>
-                <div className="rounded-xl border border-border bg-surface p-6">
-                  <div className="mb-4 flex items-center justify-between">
-                    <div>
-                      <h2 className="text-lg font-bold">{parsed.title}</h2>
-                      {parsed.presenter && (
-                        <p className="text-xs text-muted">
-                          Presenter: {parsed.presenter}
-                        </p>
+            <div className="rounded-xl border border-border bg-surface p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-bold">{parsed.title}</h2>
+                  {parsed.presenter && (
+                    <p className="text-xs text-muted">
+                      Presenter: {parsed.presenter}
+                    </p>
+                  )}
+                </div>
+                <span className="rounded-lg bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+                  {parsed.sections.length} sections ·{" "}
+                  {parsed.sections.reduce(
+                    (n, s) => n + s.blocks.length,
+                    0
+                  )}{" "}
+                  blocks
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {parsed.sections.map((sec, i) => {
+                  const prompts = extractPrompts(sec);
+                  const isExpanded = expandedSection === i;
+                  return (
+                    <div
+                      key={i}
+                      className="rounded-lg border border-border bg-surface2 transition-colors"
+                    >
+                      <button
+                        onClick={() =>
+                          setExpandedSection(isExpanded ? null : i)
+                        }
+                        className="flex w-full items-center gap-2 p-4 text-left"
+                      >
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+                          {i}
+                        </span>
+                        <span className="flex-1 text-sm font-semibold">
+                          {sec.title}
+                        </span>
+                        <span className="text-[10px] text-muted">
+                          {blockSummary(sec.blocks)}
+                        </span>
+                        {prompts.length > 0 && (
+                          <span className="rounded bg-amber-soft px-1.5 py-0.5 text-[10px] font-medium text-amber">
+                            {prompts.length} prompts
+                          </span>
+                        )}
+                        <span className="text-xs text-muted">
+                          {isExpanded ? "▼" : "▶"}
+                        </span>
+                      </button>
+                      {isExpanded && (
+                        <div className="border-t border-border p-4">
+                          <div
+                            className="retro-content"
+                            dangerouslySetInnerHTML={{
+                              __html: renderSectionHtml(sec),
+                            }}
+                          />
+                        </div>
                       )}
                     </div>
-                    <span className="rounded-lg bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-                      {parsed.sections.length} sections
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {parsed.sections.map((sec, i) => (
-                      <div
-                        key={i}
-                        className="rounded-lg border border-border bg-surface2 p-4"
-                      >
-                        <div className="mb-1 flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                            {i}
-                          </span>
-                          <span className="text-sm font-semibold">
-                            {sec.title}
-                          </span>
-                        </div>
-                        <p className="mb-2 line-clamp-2 text-xs text-muted">
-                          {sec.markdown.slice(0, 150)}
-                          {sec.markdown.length > 150 ? "..." : ""}
-                        </p>
-                        {sec.prompts && sec.prompts.length > 0 && (
-                          <div className="flex gap-1.5">
-                            {sec.prompts.map((p, j) => (
-                              <span
-                                key={j}
-                                className="rounded bg-amber-soft px-2 py-0.5 text-[10px] font-medium text-amber"
-                                title={p.question}
-                              >
-                                Q{j + 1}: {p.question.slice(0, 30)}
-                                {p.question.length > 30 ? "..." : ""}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setStep("paste")}
-                    className="rounded-lg border border-border bg-surface2 px-4 py-3 text-sm font-semibold text-text transition-colors hover:bg-border"
-                  >
-                    ← Edit JSON
-                  </button>
-                  <button
-                    onClick={copyMagicLink}
-                    className="rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/25"
-                    title="Copy a shareable link that pre-fills this retro"
-                  >
-                    {linkCopied ? "✓ Link Copied!" : "🔗 Copy Magic Link"}
-                  </button>
-                  <button
-                    onClick={createSession}
-                    disabled={loading}
-                    className="flex-1 rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {loading
-                      ? "Creating..."
-                      : `Create Session (${parsed.sections.length} sections)`}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="rounded-xl border border-border bg-surface p-8 text-center">
-                <p className="mb-3 text-sm text-muted">
-                  No valid JSON detected yet
-                </p>
-                <button
-                  onClick={() => setStep("paste")}
-                  className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white"
-                >
-                  ← Go back and paste JSON
-                </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setStep("paste")}
+                className="rounded-lg border border-border bg-surface2 px-4 py-3 text-sm font-semibold text-text transition-colors hover:bg-border"
+              >
+                ← Edit
+              </button>
+              <button
+                onClick={copyMagicLink}
+                className="rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+              >
+                {linkCopied ? "✓ Copied!" : "🔗 Magic Link"}
+              </button>
+              <button
+                onClick={createSession}
+                disabled={loading}
+                className="flex-1 rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {loading
+                  ? "Creating..."
+                  : `Create Session (${parsed.sections.length} sections)`}
+              </button>
+            </div>
           </div>
+        ) : (
+          step === "preview" && (
+            <div className="rounded-xl border border-border bg-surface p-8 text-center">
+              <p className="mb-3 text-sm text-muted">
+                No valid JSON detected yet
+              </p>
+              <button
+                onClick={() => setStep("paste")}
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white"
+              >
+                ← Paste JSON
+              </button>
+            </div>
+          )
         )}
       </div>
     </div>
