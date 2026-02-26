@@ -143,6 +143,24 @@ export default function HomePage() {
           </p>
         </div>
 
+        <a
+          href="/new"
+          className="mb-4 flex items-center gap-3 rounded-xl border border-accent/30 bg-accent-soft p-4 transition-colors hover:bg-accent/20"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-lg font-bold text-white">
+            AI
+          </span>
+          <div className="flex-1">
+            <div className="text-sm font-semibold text-text">
+              Create with AI
+            </div>
+            <div className="text-xs text-muted">
+              Use any LLM to generate a full retro — no content writing needed
+            </div>
+          </div>
+          <span className="text-muted">→</span>
+        </a>
+
         <div className="mb-6 flex rounded-lg bg-surface p-1">
           {(["create", "upload", "join"] as const).map((m) => (
             <button
@@ -158,7 +176,7 @@ export default function HomePage() {
               }`}
             >
               {m === "create"
-                ? "New Session"
+                ? "Quick Start"
                 : m === "upload"
                   ? "Upload HTML"
                   : "Join"}
